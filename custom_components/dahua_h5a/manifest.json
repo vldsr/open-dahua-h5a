@@ -2,7 +2,7 @@
   "domain": "dahua_h5a",
   "name": "Dahua H5A (Local NetSDK)",
   "codeowners": [
-    "@wojciehm"
+    "@vldsr"
   ],
   "config_flow": true,
   "dependencies": ["media_source", "stream"],

@@ -46,6 +46,8 @@ The repository is structured as a ready-to-install **HACS Integration** (`custom
 
 SD card recordings are available under **Media → Dahua H5A**, grouped by camera and date. The integration serves recordings as HLS without re-encoding video.
 
+This fork is maintained by [vldsr](https://github.com/vldsr). The original project was created by [Wojciech Marusiak](https://github.com/wojciehm/open-dahua-h5a).
+
 ### Exposed Home Assistant Entities (per camera)
 
 ![Dahua H5A Live Device View in Home Assistant](assets/dahua-h5a-home-assistant-live-device.webp)
