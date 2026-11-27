@@ -5,9 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/wojciehm/open-dahua-h5a/releases"><img src="https://img.shields.io/github/v/release/wojciehm/open-dahua-h5a?style=for-the-badge&logo=github" alt="GitHub Release" /></a>
-  <a href="https://github.com/wojciehm/open-dahua-h5a/actions/workflows/validate.yaml"><img src="https://img.shields.io/github/actions/workflow/status/wojciehm/open-dahua-h5a/validate.yaml?branch=main&style=for-the-badge&logo=homeassistant&label=HACS%20%26%20Hassfest" alt="HACS & Hassfest Validation" /></a>
-  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=for-the-badge&logo=homeassistantcommunitystore" alt="HACS Default" /></a>
+  <a href="https://github.com/vldsr/open-dahua-h5a/releases"><img src="https://img.shields.io/github/v/release/vldsr/open-dahua-h5a?style=for-the-badge&logo=github" alt="GitHub Release" /></a>
+  <a href="https://github.com/vldsr/open-dahua-h5a/actions/workflows/validate.yaml"><img src="https://img.shields.io/github/actions/workflow/status/vldsr/open-dahua-h5a/validate.yaml?branch=main&style=for-the-badge&logo=homeassistant&label=HACS%20%26%20Hassfest" alt="HACS & Hassfest Validation" /></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2024.11%2B-41BDF5.svg?style=for-the-badge&logo=homeassistant" alt="Home Assistant 2024.11+" /></a>
   <img src="https://img.shields.io/badge/IoT%20Class-local__push-00B050.svg?style=for-the-badge" alt="IoT Class: local_push" />
   <a href="#supported-languages--community-translations"><img src="https://img.shields.io/badge/Languages-12-8A2BE2.svg?style=for-the-badge" alt="12 Supported Languages" /></a>
@@ -35,15 +34,17 @@ See [`docs/PROTOCOL_SPEC.md`](docs/PROTOCOL_SPEC.md) for the full byte-level spe
 
 ## Home Assistant Integration (HACS — Multi-Camera UI Workflow)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wojciehm&repository=open-dahua-h5a&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=vldsr&repository=open-dahua-h5a&category=integration)
 
 The repository is structured as a ready-to-install **HACS Integration** (`custom_components/dahua_h5a` + `hacs.json`) with a full UI `ConfigFlow` (no YAML or static files required):
 
-1. Open **HACS** in Home Assistant and search for **Dahua H5A (Local NetSDK)** *(or click the **Open in HACS** button above; if installing manually before catalog sync, open **HACS → Custom repositories** and add `https://github.com/wojciehm/open-dahua-h5a` as **Integration**)*.
-2. Click **Download** and restart Home Assistant.
+1. Open **HACS → Custom repositories** and add `https://github.com/vldsr/open-dahua-h5a` as **Integration**, or use the **Open in HACS** button above.
+2. Open the fork in HACS, click **Download**, and restart Home Assistant. An existing Dahua H5A configuration is reused because the fork has the same integration domain.
 3. Go to **Settings -> Devices & Services -> Add Integration** and search for **Dahua H5A (Local NetSDK)**.
 4. Enter your camera's **IP / Hostname**, **NetSDK Port (`37777`)**, **RTSP Port (`554`)**, **Username (`admin`)**, and **Password**.
 5. Repeat **Add Integration** for as many cameras as you have—each camera is uniquely identified by its hardware serial number (`magicBox.getSerialNo`) and maintains its own isolated TCP `37777` connection and real-time event stream.
+
+SD card recordings are available under **Media → Dahua H5A**, grouped by camera and date. The integration serves recordings as HLS without re-encoding video.
 
 ### Exposed Home Assistant Entities (per camera)
 

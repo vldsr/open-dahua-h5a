@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 
@@ -72,6 +73,19 @@ class CameraEvent:
     action: str
     index: int = 0
     data: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class Recording:
+    """Video recording boundaries in the camera's local time."""
+
+    start: datetime
+    end: datetime
+
+    @property
+    def filename(self) -> str:
+        """Name of the MP4 served to the media browser."""
+        return f"{self.start:%Y-%m-%d_%H-%M-%S}__{self.end:%Y-%m-%d_%H-%M-%S}.mp4"
 
 
 @dataclass(slots=True)

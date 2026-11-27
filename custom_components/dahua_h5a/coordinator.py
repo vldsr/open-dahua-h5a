@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 import time
 from typing import Any
@@ -21,6 +21,7 @@ from .api import (
     DahuaH5AClient,
     DahuaH5AError,
     DeviceInfo,
+    Recording,
 )
 from .const import (
     CONF_RTSP_PORT,
@@ -170,9 +171,18 @@ class DahuaH5ACoordinator(DataUpdateCoordinator[CameraState]):
         await self.async_request_refresh()
         return result
 
+    async def async_list_recordings(
+        self, start: datetime, end: datetime
+    ) -> list[Recording]:
+        """Read the archive without interrupting the camera's RPC session."""
+        async with self._lock:
+            await self._ensure_connected()
+            return await self.client.list_recordings(start, end)
+
     async def async_shutdown(self) -> None:
         """Close the persistent TCP 37777 connection cleanly."""
         if self._unsub_events:
             self._unsub_events()
             self._unsub_events = None
-        await self.client.close()
+        async with self._lock:
+            await self.client.close()

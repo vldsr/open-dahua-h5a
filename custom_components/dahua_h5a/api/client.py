@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from contextlib import suppress
+from datetime import datetime
 import json
 from pathlib import Path
 import struct
@@ -17,10 +19,14 @@ from .models import (
     DeviceInfo,
     PtzPreset,
     PtzStatus,
+    Recording,
     StorageInfo,
 )
 from .protocol import DahuaNetSdkProtocolClient
 
+_RECORDING_TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
+_RECORDING_PAGE_SIZE = 50
+_RECORDING_SEARCH_NO_MATCH = 285409284
 PTZ_DIRECTION_MAP: dict[str, str] = {
     "up": "Up",
     "down": "Down",
@@ -884,13 +890,94 @@ class DahuaH5AClient:
     # 12. RTSP Video Streams & Snapshot Helper
     # -------------------------------------------------------------------------
 
-    def get_rtsp_url(self, subtype: int = 0, *, redact_password: bool = False) -> str:
-        """Build the RTSP stream URL (`subtype=0` for 5MP Main H.265, `subtype=1` for Sub)."""
+    async def list_recordings(self, start: datetime, end: datetime) -> list[Recording]:
+        """List videos in the given interval, using camera-local timestamps."""
+        if start.tzinfo is not None or end.tzinfo is not None or start >= end:
+            raise ValueError("Expected increasing camera-local recording times")
+        obj = (await self.rpc("mediaFileFind.factory.create", raise_on_error=True))["result"]
+        if type(obj) is not int:
+            raise DahuaH5AError("Camera returned an invalid recording search object")
+
+        rpc = self.protocol.rpc
+        condition = {
+            "Channel": 0,
+            "StartTime": start.strftime(_RECORDING_TIME_FORMAT),
+            "EndTime": end.strftime(_RECORDING_TIME_FORMAT),
+        }
+        recordings: list[Recording] = []
+        try:
+            method = "mediaFileFind.findFile"
+            response = await rpc(
+                method, {"condition": condition}, object_id=obj, reconnect=False,
+            )
+            error = response.get("error")
+            code = error.get("code") if isinstance(error, dict) else error
+            if response.get("result") is False and (
+                error is None or code == _RECORDING_SEARCH_NO_MATCH
+            ):
+                return recordings
+            if response.get("result") is not True:
+                raise DahuaRpcError(method, error, response)
+
+            while True:
+                method = "mediaFileFind.findNextFile"
+                response = await rpc(
+                    method, {"count": _RECORDING_PAGE_SIZE}, object_id=obj, reconnect=False,
+                )
+                if response.get("result") is False and response.get("error") is None:
+                    break
+                if response.get("result") is not True:
+                    raise DahuaRpcError(method, response.get("error"), response)
+                params = response.get("params")
+                if params is None or params == {}:
+                    break
+                if not isinstance(params, dict):
+                    raise DahuaH5AError("Camera returned an invalid recording page")
+                found = params.get("found")
+                infos = params.get("infos")
+                if found == 0 or (found is None and infos == []):
+                    break
+                if not isinstance(infos, list) or len(infos) != found:
+                    raise DahuaH5AError("Camera returned an invalid recording page")
+                for info in infos:
+                    if not isinstance(info, dict):
+                        raise DahuaH5AError("Camera returned an invalid recording")
+                    if info.get("Type") not in ("dav", "mp4"):
+                        continue
+                    try:
+                        first = datetime.strptime(info["StartTime"], _RECORDING_TIME_FORMAT)
+                        last = datetime.strptime(info["EndTime"], _RECORDING_TIME_FORMAT)
+                    except (KeyError, TypeError, ValueError) as err:
+                        raise DahuaH5AError("Camera returned invalid recording times") from err
+                    if last > first:
+                        recordings.append(Recording(first, last))
+        finally:
+            try:
+                with suppress(DahuaH5AError):
+                    await rpc("mediaFileFind.close", object_id=obj, reconnect=False)
+            finally:
+                with suppress(DahuaH5AError):
+                    await rpc("mediaFileFind.destroy", object_id=obj, reconnect=False)
+        return recordings
+
+    def _rtsp_base_url(self, *, redact_password: bool = False) -> str:
         user_enc = quote(self.username, safe="")
         pwd_enc = "***" if redact_password else quote(self.password, safe="")
+        return f"rtsp://{user_enc}:{pwd_enc}@{self.host}:{self.rtsp_port}"
+
+    def get_rtsp_url(self, subtype: int = 0, *, redact_password: bool = False) -> str:
+        """Build the RTSP stream URL (`subtype=0` for 5MP Main H.265, `subtype=1` for Sub)."""
         return (
-            f"rtsp://{user_enc}:{pwd_enc}@{self.host}:{self.rtsp_port}"
+            f"{self._rtsp_base_url(redact_password=redact_password)}"
             f"/cam/realmonitor?channel=1&subtype={int(subtype)}"
+        )
+
+    def get_recording_url(self, recording: Recording) -> str:
+        """Build the RTSP playback URL for a recording on channel 1."""
+        return (
+            f"{self._rtsp_base_url()}/cam/playback?channel=1"
+            f"&starttime={recording.start:%Y_%m_%d_%H_%M_%S}"
+            f"&endtime={recording.end:%Y_%m_%d_%H_%M_%S}"
         )
 
     async def capture_snapshot(

@@ -13,6 +13,7 @@ from .models import (
     DeviceInfo,
     PtzPreset,
     PtzStatus,
+    Recording,
     StorageInfo,
 )
 from .protocol import (
@@ -38,6 +39,7 @@ __all__ = [
     "DeviceInfo",
     "PtzPreset",
     "PtzStatus",
+    "Recording",
     "StorageInfo",
     "build_f6_rpc_packet",
     "build_step1_challenge_packet",
@@ -48,4 +50,4 @@ __all__ = [
     "parse_step1_challenge_response",
 ]
 
-__version__ = "0.2.7"
+__version__ = "0.3.0"

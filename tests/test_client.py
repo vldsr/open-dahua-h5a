@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
+from unittest.mock import AsyncMock, call
 import pytest
 
 from aio_dahua_h5a.client import DahuaH5AClient
+from aio_dahua_h5a.exceptions import DahuaRpcError
 
 
 class FakeProtocol:
@@ -172,3 +175,91 @@ async def test_client_controls_and_full_state() -> None:
     assert state.presets[0].name == "Sypialnia"
     assert state.storage.present is True
     assert state.storage.used_percent == 91.8
+
+
+@pytest.mark.asyncio
+async def test_recording_search_uses_camera_boundaries_and_empty_result() -> None:
+    client = DahuaH5AClient("192.0.2.10", "admin", "test_only_pass")
+    client.protocol.rpc = AsyncMock(side_effect=[
+        {"result": 42, "params": None},
+        {"result": True, "params": None},
+        {"result": True, "params": {"found": 1, "infos": [{
+            "Type": "dav",
+            "StartTime": "2026-11-26 20:59:07",
+            "EndTime": "2026-11-26 20:59:50",
+        }]}},
+        {"result": False, "error": None},
+        {"result": True},
+        {"result": True},
+    ])
+
+    [recording] = await client.list_recordings(
+        datetime(2026, 11, 26, 20, 59), datetime(2026, 11, 26, 21),
+    )
+
+    assert recording.filename == "2026-11-26_20-59-07__2026-11-26_20-59-50.mp4"
+    assert client.get_recording_url(recording).split("/cam/")[1] == (
+        "playback?channel=1&starttime=2026_11_26_20_59_07&endtime=2026_11_26_20_59_50"
+    )
+    assert client.protocol.rpc.await_args_list == [
+        call("mediaFileFind.factory.create", None, object_id=None, raise_on_error=True),
+        call("mediaFileFind.findFile", {"condition": {
+            "Channel": 0, "StartTime": "2026-11-26 20:59:00", "EndTime": "2026-11-26 21:00:00",
+        }}, object_id=42, reconnect=False),
+        call("mediaFileFind.findNextFile", {"count": 50}, object_id=42, reconnect=False),
+        call("mediaFileFind.findNextFile", {"count": 50}, object_id=42, reconnect=False),
+        call("mediaFileFind.close", object_id=42, reconnect=False),
+        call("mediaFileFind.destroy", object_id=42, reconnect=False),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_recording_search_returns_empty_list_for_day_without_clips() -> None:
+    start = datetime(2026, 11, 25)
+    end = datetime(2026, 11, 25, 23, 59, 59)
+    empty_search = {"result": False, "error": None}
+    search_started = {"result": True, "params": None}
+    for responses in (
+        [empty_search],
+        [{"result": False, "error": {"code": 285409284, "message": ""}}],
+        [{"result": False, "error": 285409284}],
+        [search_started, empty_search],
+        [search_started, {"result": True, "params": None}],
+        [search_started, {"result": True, "params": {}}],
+        [search_started, {"result": True, "params": {"infos": []}}],
+        [search_started, {"result": True, "params": {"found": 0}}],
+    ):
+        client = DahuaH5AClient("192.0.2.10", "admin", "test_only_pass")
+        rpc = AsyncMock(side_effect=[{"result": 42}, *responses, {"result": True}, {"result": True}])
+        client.protocol.rpc = rpc
+
+        assert await client.list_recordings(start, end) == []
+        assert rpc.await_count == 3 + len(responses)
+        assert rpc.await_args_list[-2:] == [
+            call("mediaFileFind.close", object_id=42, reconnect=False),
+            call("mediaFileFind.destroy", object_id=42, reconnect=False),
+        ]
+
+
+@pytest.mark.asyncio
+async def test_recording_search_releases_object_on_rpc_error() -> None:
+    for method, previous_responses in (
+        ("mediaFileFind.findFile", []),
+        ("mediaFileFind.findNextFile", [{"result": True}]),
+    ):
+        client = DahuaH5AClient("192.0.2.10", "admin", "test_only_pass")
+        client.protocol.rpc = AsyncMock(side_effect=[
+            {"result": 42},
+            *previous_responses,
+            {"result": False, "error": {"code": 1}},
+            {"result": True},
+            {"result": True},
+        ])
+
+        with pytest.raises(DahuaRpcError, match=method):
+            await client.list_recordings(datetime(2026, 11, 26), datetime(2026, 11, 27))
+
+        assert client.protocol.rpc.await_args_list[-2:] == [
+            call("mediaFileFind.close", object_id=42, reconnect=False),
+            call("mediaFileFind.destroy", object_id=42, reconnect=False),
+        ]
