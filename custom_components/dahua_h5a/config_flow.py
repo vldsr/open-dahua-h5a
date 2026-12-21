@@ -28,6 +28,11 @@ from .const import (
     CONF_RTSP_PORT,
     CONF_SCAN_INTERVAL,
     CONF_STREAM_SUBTYPE,
+    CONF_SYNC_ON_RECONNECT,
+    CONF_TIME_DRIFT_THRESHOLD,
+    CONF_TIME_SYNC_INTERVAL,
+    DEFAULT_TIME_DRIFT_THRESHOLD,
+    DEFAULT_TIME_SYNC_INTERVAL,
     DEFAULT_PORT,
     DEFAULT_RTSP_PORT,
     DEFAULT_SCAN_INTERVAL,
@@ -264,6 +269,7 @@ class DahuaH5AOptionsFlow(OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
+        options = self.config_entry.options
         current_interval = self.config_entry.options.get(
             CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
         )
@@ -275,6 +281,17 @@ class DahuaH5AOptionsFlow(OptionsFlow):
             step_id="init",
             data_schema=vol.Schema(
                 {
+                    vol.Required(
+                        CONF_TIME_SYNC_INTERVAL,
+                        default=options.get(CONF_TIME_SYNC_INTERVAL, DEFAULT_TIME_SYNC_INTERVAL),
+                    ): vol.All(vol.Coerce(int), vol.Range(min=30, max=3600)),
+                    vol.Required(
+                        CONF_TIME_DRIFT_THRESHOLD,
+                        default=options.get(CONF_TIME_DRIFT_THRESHOLD, DEFAULT_TIME_DRIFT_THRESHOLD),
+                    ): vol.All(vol.Coerce(int), vol.Range(min=1, max=300)),
+                    vol.Required(
+                        CONF_SYNC_ON_RECONNECT, default=options.get(CONF_SYNC_ON_RECONNECT, True)
+                    ): bool,
                     vol.Required(
                         CONF_SCAN_INTERVAL, default=current_interval
                     ): vol.All(vol.Coerce(int), vol.Range(min=10, max=300)),

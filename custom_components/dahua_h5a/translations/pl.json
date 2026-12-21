@@ -49,7 +49,10 @@
         "title": "Opcje kamery Dahua H5A",
         "data": {
           "scan_interval": "Interwał odpytywania stanu (sekundy)",
-          "stream_subtype": "Profil strumienia wideo RTSP"
+          "stream_subtype": "Profil strumienia wideo RTSP",
+          "time_sync_interval": "Time sync interval (seconds)",
+          "time_drift_threshold": "Time drift threshold (seconds)",
+          "sync_on_reconnect": "Sync on reconnect"
         }
       }
     }
@@ -87,6 +90,9 @@
       },
       "flip": {
         "name": "Odwrócenie obrazu (180° sufit)"
+      },
+      "auto_time_sync": {
+        "name": "Automatic Time Sync"
       }
     },
     "select": {

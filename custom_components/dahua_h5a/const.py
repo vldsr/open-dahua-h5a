@@ -21,3 +21,9 @@ SERVICE_PTZ_GOTO_PRESET = "ptz_goto_preset"
 SERVICE_PTZ_SET_PRESET = "ptz_set_preset"
 SERVICE_PTZ_REMOVE_PRESET = "ptz_remove_preset"
 SERVICE_TRIGGER_SIREN = "trigger_siren"
+
+CONF_TIME_SYNC_INTERVAL = "time_sync_interval"
+CONF_TIME_DRIFT_THRESHOLD = "time_drift_threshold"
+CONF_SYNC_ON_RECONNECT = "sync_on_reconnect"
+DEFAULT_TIME_SYNC_INTERVAL = 600
+DEFAULT_TIME_DRIFT_THRESHOLD = 5

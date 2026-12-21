@@ -83,6 +83,8 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     sub = parser.add_subparsers(dest="command", required=True)
+    clock = sub.add_parser("time", help="Read camera time or synchronize UTC")
+    clock.add_argument("action", nargs="?", choices=["sync"])
 
     # status
     sub.add_parser("status", help="Show full camera state, AI toggles, PTZ, and storage")
@@ -287,6 +289,22 @@ async def _async_main(args: argparse.Namespace) -> int:
         rtsp_port=rtsp_port,
     ) as client:
         cmd = args.command
+
+        if cmd == "time":
+            sync = args.action == "sync"
+            before, after = await client.clock.check(
+                force=sync,
+                on_before=(
+                    lambda sample: _print_output({"before": dataclasses.asdict(sample)}, False)
+                ) if sync and not args.json else None,
+            )
+            if after is None:
+                _print_output(before, args.json)
+            else:
+                result = {"before": dataclasses.asdict(before)} if args.json else {}
+                result.update(after=dataclasses.asdict(after), verified=True)
+                _print_output(result, args.json)
+            return 0
 
         if cmd == "info":
             info = await client.get_device_info()

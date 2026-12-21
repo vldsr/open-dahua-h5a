@@ -1,0 +1,181 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Добавить камеру Dahua H5A / Hero",
+        "description": "Локальное подключение по NetSDK (TCP 37777) и RTSP (554). Камеры различаются по серийному номеру.",
+        "data": {
+          "host": "IP-адрес или имя камеры",
+          "port": "TCP-порт NetSDK",
+          "rtsp_port": "Порт RTSP",
+          "username": "Имя пользователя",
+          "password": "Пароль"
+        }
+      },
+      "reconfigure": {
+        "title": "Настройка камеры Dahua H5A",
+        "description": "Измените IP-адрес, порты или учётные данные камеры.",
+        "data": {
+          "host": "IP-адрес или имя камеры",
+          "port": "TCP-порт NetSDK",
+          "rtsp_port": "Порт RTSP",
+          "username": "Имя пользователя",
+          "password": "Пароль"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Повторная авторизация Dahua H5A",
+        "description": "Не удалось войти на {host}. Обновите учётные данные во избежание блокировки.",
+        "data": {
+          "username": "Имя пользователя",
+          "password": "Пароль"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удалось подключиться к камере по TCP 37777",
+      "invalid_auth": "Неверное имя пользователя или пароль",
+      "unknown": "Непредвиденная ошибка"
+    },
+    "abort": {
+      "already_configured": "Камера уже настроена",
+      "reconfigure_successful": "Настройки камеры обновлены",
+      "reauth_successful": "Повторная авторизация выполнена"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Параметры Dahua H5A",
+        "data": {
+          "scan_interval": "Интервал опроса состояния (с)",
+          "stream_subtype": "Профиль потока RTSP",
+          "time_sync_interval": "Интервал проверки времени (с)",
+          "time_drift_threshold": "Допустимое расхождение времени (с)",
+          "sync_on_reconnect": "Проверять время при переподключении"
+        }
+      }
+    }
+  },
+  "entity": {
+    "camera": {
+      "camera": {
+        "name": "Прямой эфир"
+      }
+    },
+    "switch": {
+      "privacy_mode": {
+        "name": "Режим конфиденциальности"
+      },
+      "human_detection": {
+        "name": "Обнаружение людей"
+      },
+      "pet_detection": {
+        "name": "Обнаружение животных"
+      },
+      "smart_tracking": {
+        "name": "Автослежение"
+      },
+      "motion_detection": {
+        "name": "Обнаружение движения"
+      },
+      "audio_detection": {
+        "name": "Обнаружение звука или плача"
+      },
+      "audio_encode": {
+        "name": "Запись звука"
+      },
+      "mirror": {
+        "name": "Зеркальное отражение"
+      },
+      "flip": {
+        "name": "Поворот на 180°"
+      },
+      "auto_time_sync": {
+        "name": "Автоматическая синхронизация времени"
+      }
+    },
+    "select": {
+      "night_vision_mode": {
+        "name": "Режим ночного видения",
+        "state": {
+          "auto": "Авто (ICR)",
+          "off": "Выключено (дневной режим)",
+          "on": "Включено (ИК-подсветка)"
+        }
+      },
+      "ptz_preset": {
+        "name": "Предустановка PTZ"
+      }
+    },
+    "number": {
+      "speaker_volume": {
+        "name": "Громкость динамика"
+      },
+      "microphone_volume": {
+        "name": "Чувствительность микрофона"
+      },
+      "audio_sensitivity": {
+        "name": "Чувствительность обнаружения звука"
+      }
+    },
+    "button": {
+      "ptz_up": {
+        "name": "Наклон вверх"
+      },
+      "ptz_down": {
+        "name": "Наклон вниз"
+      },
+      "ptz_left": {
+        "name": "Поворот влево"
+      },
+      "ptz_right": {
+        "name": "Поворот вправо"
+      },
+      "siren": {
+        "name": "Включить сирену"
+      },
+      "ptz_calibrate": {
+        "name": "Калибровка PTZ"
+      }
+    },
+    "binary_sensor": {
+      "motion": {
+        "name": "Движение"
+      },
+      "human_detected": {
+        "name": "Обнаружен человек"
+      },
+      "sound_detected": {
+        "name": "Звук или плач"
+      },
+      "privacy_active": {
+        "name": "Шторка объектива",
+        "state": {
+          "on": "Закрыта",
+          "off": "Открыта"
+        }
+      },
+      "status_led": {
+        "name": "Светодиодный индикатор"
+      }
+    },
+    "sensor": {
+      "sd_status": {
+        "name": "Состояние карты microSD"
+      },
+      "sd_used_percent": {
+        "name": "Занято на microSD"
+      },
+      "sd_free_gb": {
+        "name": "Свободно на microSD"
+      },
+      "ptz_pan": {
+        "name": "Угол поворота"
+      },
+      "ptz_tilt": {
+        "name": "Угол наклона"
+      }
+    }
+  }
+}

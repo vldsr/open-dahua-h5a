@@ -49,7 +49,10 @@
         "title": "大华 H5A 选项",
         "data": {
           "scan_interval": "状态轮询间隔 (秒)",
-          "stream_subtype": "RTSP 视频流配置文件"
+          "stream_subtype": "RTSP 视频流配置文件",
+          "time_sync_interval": "Time sync interval (seconds)",
+          "time_drift_threshold": "Time drift threshold (seconds)",
+          "sync_on_reconnect": "Sync on reconnect"
         }
       }
     }
@@ -87,6 +90,9 @@
       },
       "flip": {
         "name": "画面翻转 (180° 吊装)"
+      },
+      "auto_time_sync": {
+        "name": "Automatic Time Sync"
       }
     },
     "select": {

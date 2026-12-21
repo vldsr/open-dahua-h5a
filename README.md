@@ -9,7 +9,7 @@
   <a href="https://github.com/vldsr/open-dahua-h5a/actions/workflows/validate.yaml"><img src="https://img.shields.io/github/actions/workflow/status/vldsr/open-dahua-h5a/validate.yaml?branch=main&style=for-the-badge&logo=homeassistant&label=HACS%20%26%20Hassfest" alt="HACS & Hassfest Validation" /></a>
   <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Home%20Assistant-2024.11%2B-41BDF5.svg?style=for-the-badge&logo=homeassistant" alt="Home Assistant 2024.11+" /></a>
   <img src="https://img.shields.io/badge/IoT%20Class-local__push-00B050.svg?style=for-the-badge" alt="IoT Class: local_push" />
-  <a href="#supported-languages--community-translations"><img src="https://img.shields.io/badge/Languages-12-8A2BE2.svg?style=for-the-badge" alt="12 Supported Languages" /></a>
+  <a href="#supported-languages--community-translations"><img src="https://img.shields.io/badge/Languages-13-8A2BE2.svg?style=for-the-badge" alt="13 Supported Languages" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/wojciehm/open-dahua-h5a?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
@@ -90,6 +90,43 @@ This fork is maintained by [vldsr](https://github.com/vldsr). The original proje
 
 ---
 
+## Local camera time synchronization
+
+After a power loss, a camera may lose its clock and fail ONVIF authentication.
+Home Assistant checks UTC after login and periodically on the same local DVRIP
+session (TCP 37777). No cloud, external NTP service or extra container is needed.
+The integration leaves camera NTP, time zone and daylight saving settings alone.
+
+Each camera has its own **Configure** options. Saving reloads that entry.
+
+| Option | Default | Range or effect |
+| --- | --- | --- |
+| Time sync interval | 600 s | 30 to 3600 s, independent of state polling |
+| Time drift threshold | 5 s | 1 to 300 s, inclusive tolerance |
+| Sync on reconnect | On | Check immediately when the coordinator reconnects |
+
+**Automatic Time Sync** is the only clock entity. It defaults to on and
+retains its state across restarts. Turning it off keeps diagnostic reads
+active. Turning it back on checks immediately. Drift is camera UTC minus
+server UTC at the midpoint of the read RPC.
+
+The integration reads `global.getCurrentTime` and uses only `params.utc`.
+Automatic writes use `global.setCurrentUTC` when absolute drift exceeds the
+threshold. A second read must be within tolerance. Check the HA host clock
+first. Writes are blocked for host dates outside 2020 through 2099.
+Capability detection uses `global.listMethod` where available and actual RPC
+responses otherwise. Unsupported writes disable the switch while reads
+continue. Three rejected or ineffective writes also suspend writes until the
+entry is reloaded. No local-time setter is used.
+
+**Archive caution.** Large clock jumps can cause gaps or overlapping times
+on microSD. Old recordings retain their original timestamps. Search both
+time ranges when looking for clips around a correction.
+
+With the CLI credentials configured, run `odh time` to see the camera's
+local display string, camera and system Unix timestamps, and signed drift.
+`odh time sync` uses the CLI host clock and reports before/after readings.
+
 ## Standalone Python Library & CLI Installation
 
 ```bash
@@ -166,9 +203,10 @@ asyncio.run(main())
 
 ## Supported Languages & Community Translations
 
-The Home Assistant integration includes native UI translations (`custom_components/dahua_h5a/translations/`) for **12 languages**:
+The Home Assistant integration includes native UI translations (`custom_components/dahua_h5a/translations/`) for **13 languages**:
 
 - 🇬🇧 English (`en.json`)
+- 🇷🇺 Russian (`ru.json`)
 - 🇵🇱 Polski (`pl.json`)
 - 🇩🇪 Deutsch (`de.json`)
 - 🇪🇸 Español (`es.json`)

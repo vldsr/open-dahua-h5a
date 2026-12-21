@@ -12,6 +12,7 @@ import struct
 from typing import Any
 from urllib.parse import quote
 
+from .clock import CameraClock
 from .exceptions import DahuaH5AError, DahuaRpcError
 from .models import (
     CameraEvent,
@@ -68,6 +69,7 @@ class DahuaH5AClient:
             port=port,
             timeout=timeout,
         )
+        self.clock = CameraClock(self.protocol)
         self._ptz_object_id: int | None = None
         self._speak_object_id: int | None = None
 

@@ -49,7 +49,10 @@
         "title": "Dahua H5A オプション",
         "data": {
           "scan_interval": "状態ポーリング間隔 (秒)",
-          "stream_subtype": "RTSP ビデオストリームプロファイル"
+          "stream_subtype": "RTSP ビデオストリームプロファイル",
+          "time_sync_interval": "Time sync interval (seconds)",
+          "time_drift_threshold": "Time drift threshold (seconds)",
+          "sync_on_reconnect": "Sync on reconnect"
         }
       }
     }
@@ -87,6 +90,9 @@
       },
       "flip": {
         "name": "画像反転 (180° 天井設置)"
+      },
+      "auto_time_sync": {
+        "name": "Automatic Time Sync"
       }
     },
     "select": {

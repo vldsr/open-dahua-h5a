@@ -49,7 +49,10 @@
         "title": "Možnosti Dahua H5A",
         "data": {
           "scan_interval": "Interval dotazování na stav (sekundy)",
-          "stream_subtype": "Profil video streamu RTSP"
+          "stream_subtype": "Profil video streamu RTSP",
+          "time_sync_interval": "Time sync interval (seconds)",
+          "time_drift_threshold": "Time drift threshold (seconds)",
+          "sync_on_reconnect": "Sync on reconnect"
         }
       }
     }
@@ -87,6 +90,9 @@
       },
       "flip": {
         "name": "Otočení obrazu (180° stropní montáž)"
+      },
+      "auto_time_sync": {
+        "name": "Automatic Time Sync"
       }
     },
     "select": {

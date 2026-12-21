@@ -49,7 +49,10 @@
         "title": "Opciones de Dahua H5A",
         "data": {
           "scan_interval": "Intervalo de consulta de estado (segundos)",
-          "stream_subtype": "Perfil de flujo de vídeo RTSP"
+          "stream_subtype": "Perfil de flujo de vídeo RTSP",
+          "time_sync_interval": "Time sync interval (seconds)",
+          "time_drift_threshold": "Time drift threshold (seconds)",
+          "sync_on_reconnect": "Sync on reconnect"
         }
       }
     }
@@ -87,6 +90,9 @@
       },
       "flip": {
         "name": "Voltear imagen (180° montaje en techo)"
+      },
+      "auto_time_sync": {
+        "name": "Automatic Time Sync"
       }
     },
     "select": {
